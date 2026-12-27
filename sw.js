@@ -1,4 +1,4 @@
-const CACHE='qrayti-v0.11';
+const CACHE='qrayti-v0.12';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'fonts/tajawal-arabic-400-normal.woff2','fonts/tajawal-arabic-700-normal.woff2','fonts/tajawal-arabic-800-normal.woff2',
  'fonts/tajawal-latin-400-normal.woff2','fonts/tajawal-latin-700-normal.woff2','fonts/tajawal-latin-800-normal.woff2',

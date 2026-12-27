@@ -32,7 +32,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible{outline:3px solid var(--te);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ye);outline-offset:3px}
 .wrap{max-width:540px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
 .logo{display:flex;align-items:center;gap:10px;font:900 28px Cairo,sans-serif}
@@ -121,7 +121,7 @@ input{font:inherit;font-size:20px;width:100%;min-height:56px;border-radius:16px;
   <button class="pill" id="parentBtn" aria-label="فضاء الولي">👪</button>
 </header>
 <main id="app"></main>
-<p class="note">نسخة تجريبية 0.11. المحتوى مثال: ترتيب الحروف والكلمات سيتبع كتاب «أنيسي» بعد مراجعته مع متفقّد. الأصوات مسجّلة بصوت حقيقي.</p>
+<p class="note">نسخة تجريبية 0.12. المحتوى مثال: ترتيب الحروف والكلمات سيتبع كتاب «أنيسي» بعد مراجعته مع متفقّد. الأصوات مسجّلة بصوت حقيقي.</p>
 </div>
 <script>
 {
@@ -402,6 +402,15 @@ function dash(){
  $('#dback').onclick=home;$('#redo').onclick=()=>{S.diag=null;save();home()};
  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){S={name:'',diag:null,stars:0,lessons:{},review:[],minutes:{},log:[]};save();home()}else{b.dataset.c=1;b.textContent='متأكد؟ اضغط مرّة أخرى'}};
 }
+
+/* TV remote navigation: arrow keys move focus to the nearest control */
+document.addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k)return;
+ const cur=document.activeElement;if(cur&&cur.tagName==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+ const els=[...document.querySelectorAll('button:not([disabled]),input,a[href]')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[style*="display:none"]')});
+ if(!els.length)return;if(!cur||!els.includes(cur)){els[0].focus();e.preventDefault();return}
+ const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bd=1e9;
+ for(const el of els){if(el===cur)continue;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,along=dx*k[0]+dy*k[1];if(along<=4)continue;const d=along+(Math.abs(dx*k[1])+Math.abs(dy*k[0]))*2;if(d<bd){bd=d;best=el}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest',behavior:'smooth'});e.preventDefault()}});
 $('#parentBtn').onclick=parent;
 home();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
