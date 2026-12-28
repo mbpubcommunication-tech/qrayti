@@ -30,11 +30,22 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp -r index.html fonts icons android/app/src/main/assets/www/
+      - name: Unlock the signing key
+        env:
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          if [ -n "$KEY_PASS" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in android/qrayti.p12.enc -out "$RUNNER_TEMP/qrayti.p12" -pass env:KEY_PASS
+            echo "KS_FILE=$RUNNER_TEMP/qrayti.p12" >> "$GITHUB_ENV"
+            echo "KS_PASS=$KEY_PASS" >> "$GITHUB_ENV"
+          else
+            echo "::warning::KEY_PASS secret is missing: the APK is signed with a throwaway key and cannot update an installed copy."
+          fi
       - name: Build APK
-        run: gradle -p android assembleDebug --no-daemon
+        run: gradle -p android assembleRelease --no-daemon
       - name: Publish qrayti.apk on the site
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk qrayti.apk
+          cp android/app/build/outputs/apk/release/app-release.apk qrayti.apk
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add qrayti.apk

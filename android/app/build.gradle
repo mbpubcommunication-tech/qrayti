@@ -1,4 +1,8 @@
 plugins { id 'com.android.application' }
+
+def ksPass = System.getenv("KS_PASS")
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+
 android {
     namespace 'tn.qrayti.app'
     compileSdk 34
@@ -6,9 +10,25 @@ android {
         applicationId "tn.qrayti.app"
         minSdk 21
         targetSdk 34
-        versionCode 12
-        versionName "0.12"
+        versionCode 100 + runNumber
+        versionName "0.12." + runNumber
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        release {
+            if (ksPass) {
+                storeFile file(System.getenv("KS_FILE"))
+                storePassword ksPass
+                keyAlias "qrayti"
+                keyPassword ksPass
+                storeType "pkcs12"
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPass ? signingConfigs.release : signingConfigs.debug
+        }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
